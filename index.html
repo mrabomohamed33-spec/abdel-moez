@@ -3141,7 +3141,7 @@ setInterval(ensure,600); ensure();
 </script>
 
 <script>/* grade-passwords */
-(function(){
+(function(){try{Object.keys(sessionStorage).forEach(function(k){if(k.indexOf("moez-unlocked-")===0)sessionStorage.removeItem(k);});}catch(e){}
 var DEF={"أولى ثانوي":"11","ثانية ثانوي":"22","ثالثة ثانوي":"33"};
 function passes(){try{return Object.assign({},DEF,JSON.parse(localStorage.getItem("moez-grade-passwords")||"{}"));}catch(e){return Object.assign({},DEF);}}
 document.addEventListener("click",function(ev){
@@ -3150,7 +3150,7 @@ document.addEventListener("click",function(ev){
  var t=(b.textContent||"").trim();
  var grade=null; Object.keys(DEF).forEach(function(g){ if(t.indexOf(g)>=0) grade=g; });
  if(!grade) return;
- if(sessionStorage.getItem("moez-unlocked-"+grade)==="1") return;
+ if(window.__mzBypassGrade===grade){window.__mzBypassGrade=null;return;}
  ev.preventDefault(); ev.stopPropagation(); ev.stopImmediatePropagation();
  var oldM=document.getElementById("mzGradeModal"); if(oldM) oldM.remove();
  var m=document.createElement("div"); m.id="mzGradeModal";
@@ -3158,7 +3158,7 @@ document.addEventListener("click",function(ev){
  m.innerHTML="<div style='background:#fff;border-radius:22px;padding:26px;width:min(420px,94vw);text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45);border:3px solid #ffd75e'>"
  +"<div style='font-size:44px'>🔐</div>"
  +"<h3 style='margin:6px 0;font-size:24px'>كلمة سر "+grade+"</h3>"
- +"<p style='margin:0 0 16px;color:#555;font-weight:700'>اكتب كلمة السر اللي أخدتها من المستر</p>"
+ +"<p style='margin:0 0 16px;color:#555;font-weight:700'>اكتب كلمة السر اللي أخدتها من المستر عبد المعز</p>"
  +"<input id='mzGradePw' type='password' inputmode='numeric' autocomplete='off' style='width:100%;box-sizing:border-box;padding:15px;border:2px solid #cbd5e1;border-radius:14px;font-size:24px;text-align:center;font-weight:900;letter-spacing:4px'>"
  +"<div id='mzGradeErr' style='color:#dc2626;font-weight:900;min-height:24px;margin-top:8px'></div>"
  +"<button type='button' id='mzGradeOk' style='width:100%;padding:15px;border:0;border-radius:999px;background:linear-gradient(180deg,#ffeeb0,#f5b301);font-size:21px;font-weight:900;cursor:pointer'>دخول ✅</button>"
@@ -3167,9 +3167,9 @@ document.addEventListener("click",function(ev){
  var inp=document.getElementById("mzGradePw"); setTimeout(function(){inp.focus();},60);
  function submit(){
    if(String(inp.value).trim()===String(passes()[grade]).trim()){
-     sessionStorage.setItem("moez-unlocked-"+grade,"1"); m.remove(); b.click();
+     m.remove(); window.__mzBypassGrade=grade; b.click();
    }else{
-     document.getElementById("mzGradeErr").textContent="❌ كلمة السر غلط — اطلبها من المستر";
+     document.getElementById("mzGradeErr").textContent="❌ كلمة السر غلط — اطلبها من المستر عبد المعز";
      inp.value=""; inp.focus();
    }
  }
@@ -3851,4 +3851,292 @@ function bind(){
 bind();setInterval(bind,1000);
 })();
 </script>
+
+<style id="moez-3d-steps">
+.teacher-section .teacher-step-btn{border:0!important;border-radius:18px!important;padding:14px 16px!important;min-height:64px;position:relative;overflow:hidden;transition:transform .18s ease,box-shadow .18s ease,filter .18s ease!important;will-change:transform}
+.teacher-section .teacher-step-btn::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(255,255,255,.38),rgba(255,255,255,0) 45%,rgba(0,0,0,.14));pointer-events:none}
+.teacher-section .teacher-step-btn::after{content:"✦";position:absolute;inset-inline-end:12px;top:6px;color:rgba(255,255,255,.75);font-size:15px;pointer-events:none}
+.teacher-section .teacher-step-btn:hover{transform:translateY(-4px) scale(1.015);filter:brightness(1.07) saturate(1.1)}
+.teacher-section .teacher-step-btn:active{transform:translateY(3px) scale(.99)}
+.teacher-section .teacher-step-btn *{color:#fff!important;text-shadow:0 2px 5px rgba(0,0,0,.35)}
+.teacher-section .teacher-step-num{background:rgba(255,255,255,.92)!important;color:#2b0a5e!important;text-shadow:none!important;box-shadow:0 3px 0 rgba(0,0,0,.25),inset 0 2px 3px #fff;border-radius:50%!important;min-width:34px;min-height:34px;font-weight:900}
+</style>
+<script id="moez-3d-steps-js">
+(function(){
+var pal=[
+["#ff8a3d","#f43f5e","#9f1239"],["#a855f7","#6d28d9","#4c1d95"],
+["#22c55e","#059669","#065f46"],["#06b6d4","#2563eb","#1e3a8a"],
+["#ec4899","#db2777","#831843"],["#f59e0b","#ea580c","#7c2d12"],
+["#14b8a6","#0d9488","#134e4a"],["#6366f1","#4338ca","#312e81"],
+["#84cc16","#16a34a","#14532d"],["#eab308","#ca8a04","#713f12"],
+["#0ea5e9","#0369a1","#0c4a6e"],["#f43f5e","#be123c","#881337"]];
+function paint(){
+ var btns=[].slice.call(document.querySelectorAll(".teacher-section .teacher-step-btn"));
+ btns.forEach(function(b,i){if(b.dataset.mz3d&&b.style.background.indexOf("linear-gradient")>=0)return;b.dataset.mz3d="1";
+  var m=(b.textContent||"").trim().match(/^(\d+)/);var idx=m?(parseInt(m[1],10)-1):i;
+  if(/3ب|JRE/.test(b.textContent||"")&&idx===2)idx=10;
+  var c=pal[idx%pal.length];
+  b.style.background="linear-gradient(145deg,"+c[0]+","+c[1]+")";
+  b.style.boxShadow="0 7px 0 "+c[2]+",0 16px 26px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.65),inset 0 -3px 6px rgba(0,0,0,.22)";
+ });
+ [].slice.call(document.querySelectorAll(".teacher-section button")).forEach(function(b){
+  var s=b.textContent||"";
+  if(b.classList.contains("teacher-step-btn"))return;
+  if(s.indexOf("مصنع JRE المستقل")>=0||s.indexOf("مصنع الأسئلة MCQ")>=0){
+   var c=s.indexOf("JRE")>=0?pal[10]:pal[11];
+   b.style.background="linear-gradient(145deg,"+c[0]+","+c[1]+")";b.style.color="#fff";
+   b.style.border="0";b.style.borderRadius="18px";b.style.padding="16px";b.style.fontWeight="900";b.style.fontSize="18px";
+   b.style.boxShadow="0 7px 0 "+c[2]+",0 16px 26px rgba(0,0,0,.28),inset 0 2px 3px rgba(255,255,255,.65)";
+   b.style.textShadow="0 2px 5px rgba(0,0,0,.35)";b.style.transition="transform .18s ease,filter .18s ease";
+   b.onmouseenter=function(){b.style.transform="translateY(-4px)";b.style.filter="brightness(1.08)"};
+   b.onmouseleave=function(){b.style.transform="";b.style.filter=""};
+  }
+ });
+}
+new MutationObserver(function(){setTimeout(paint,80);}).observe(document.body,{childList:true,subtree:true});
+setInterval(paint,1200);paint();
+})();
+</script>
+
+<style id="moez-3d-all">
+button{border-radius:14px!important;font-weight:800;transition:transform .16s ease,box-shadow .16s ease,filter .16s ease!important}
+button:not(:disabled):hover{transform:translateY(-3px);filter:brightness(1.08) saturate(1.12)}
+button:not(:disabled):active{transform:translateY(3px) scale(.99)}
+button:disabled{opacity:.55;filter:grayscale(.4)}
+#mzImg button{border-radius:999px!important}
+</style>
+<script id="moez-3d-all-js">
+(function(){
+var pal=[
+["#ff8a3d","#f43f5e","#9f1239"],["#a855f7","#6d28d9","#4c1d95"],
+["#22c55e","#059669","#065f46"],["#06b6d4","#2563eb","#1e3a8a"],
+["#ec4899","#db2777","#831843"],["#f59e0b","#ea580c","#7c2d12"],
+["#14b8a6","#0d9488","#134e4a"],["#6366f1","#4338ca","#312e81"],
+["#84cc16","#16a34a","#14532d"],["#eab308","#ca8a04","#713f12"],
+["#0ea5e9","#0369a1","#0c4a6e"],["#f43f5e","#be123c","#881337"]];
+function pick(s){
+ if(/حذف|امسح|إلغاء الحذف/.test(s)||s.trim()==="×")return pal[11];
+ if(/حفظ|احفظ|نشر|انشر|ابدأ|دخول|تأكيد|صحّح|إرسال|ارسل/.test(s))return pal[2];
+ if(/GitHub|جيتهب|رفع/.test(s))return pal[9];
+ if(/Meta AI|ميتا/.test(s))return pal[1];
+ if(/للعباقرة/.test(s))return pal[9];
+ if(/Correct the Mistake|أوجد الخطأ/.test(s))return pal[4];
+ if(/Correct Form/.test(s))return pal[3];
+ if(/JRE/.test(s))return pal[10];
+ if(/رجوع|إلغاء|اغلاق|إغلاق|قفل|اقفل/.test(s))return ["#94a3b8","#64748b","#334155"];
+ if(/الرئيسية/.test(s))return pal[9];
+ if(/أنا طالب/.test(s))return pal[5];
+ if(/معلم/.test(s))return pal[1];
+ var h=0;for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;
+ return pal[h%pal.length];
+}
+function paint(){
+ [].slice.call(document.querySelectorAll("button")).forEach(function(b){
+  if(b.closest("#mzImg"))return;
+  if(b.classList.contains("teacher-step-btn"))return;
+  var s=(b.textContent||"").trim().replace(/\s+/g," ");
+  if(!s||s.length>75)return;
+  if(/^[a-eA-E]\)/.test(s))return;
+  if(b.disabled)return;if(b.dataset.mz3dall&&b.style.background.indexOf("linear-gradient")>=0)return;b.dataset.mz3dall="1";
+  var c=pick(s);
+  b.style.background="linear-gradient(145deg,"+c[0]+","+c[1]+")";
+  b.style.color="#fff";b.style.border="0";
+  b.style.boxShadow="0 5px 0 "+c[2]+",0 12px 20px rgba(0,0,0,.24),inset 0 2px 3px rgba(255,255,255,.6),inset 0 -3px 6px rgba(0,0,0,.2)";
+  b.style.textShadow="0 2px 4px rgba(0,0,0,.35)";
+  if(!b.classList.contains("chip")&&s.length>2)b.style.minHeight="42px";
+  [].slice.call(b.querySelectorAll("*")).forEach(function(x){x.style.color="#fff";});
+ });
+}
+new MutationObserver(function(){setTimeout(paint,80);}).observe(document.body,{childList:true,subtree:true});
+setInterval(paint,1000);paint();
+})();
+</script>
+
+<style id="moez-fadl">
+#mzFadl{margin:10px auto 2px;text-align:center;font-family:"Amiri","Traditional Arabic",Cairo,serif;font-size:clamp(40px,9vw,82px);font-weight:900;line-height:1.35;direction:rtl;
+background:linear-gradient(180deg,#fff7cc 0%,#ffe98a 28%,#f5c542 52%,#b8860b 74%,#ffe98a 100%);
+-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+filter:drop-shadow(0 2px 0 #8a5a00) drop-shadow(0 4px 0 #7a4b00) drop-shadow(0 6px 0 #6b3f00) drop-shadow(0 9px 14px rgba(0,0,0,.75)) drop-shadow(0 0 26px rgba(255,200,40,.55));
+animation:mzFadlSwing 4.5s ease-in-out infinite,mzFadlShine 3.2s linear infinite;background-size:100% 220%}
+@keyframes mzFadlSwing{0%,100%{transform:perspective(600px) rotateX(7deg) rotateY(-5deg)}50%{transform:perspective(600px) rotateX(-4deg) rotateY(5deg) translateY(-4px) scale(1.03)}}
+@keyframes mzFadlShine{0%{background-position:50% 0%}50%{background-position:50% 100%}100%{background-position:50% 0%}}
+#mzFadl .star{-webkit-text-fill-color:#fff3c4;color:#fff3c4;font-size:.55em;vertical-align:middle;text-shadow:0 0 14px #ffd700}
+</style>
+<script id="moez-fadl-js">
+(function(){
+function add(){
+ var wrap=document.querySelector("#mzImg .wrap");if(!wrap||document.getElementById("mzFadl"))return;
+ var d=document.createElement("div");d.id="mzFadl";
+ d.innerHTML='<span class="star">✦</span> هٰذَا مِن فَضْلِ رَبِّي <span class="star">✦</span>';
+ var sub=wrap.querySelector(".sub");
+ if(sub&&sub.nextSibling)wrap.insertBefore(d,sub.nextSibling);else wrap.appendChild(d);
+}
+add();setInterval(add,1000);
+})();
+</script>
+
+<style id="moez-sala">
+#mzSala{margin:2px auto 0;text-align:center;font-family:"Amiri","Traditional Arabic",Cairo,serif;font-size:clamp(21px,4.2vw,38px);font-weight:900;line-height:1.4;direction:rtl;
+background:linear-gradient(180deg,#ffffff 0%,#fff3c4 35%,#ffd75e 62%,#c9971c 85%,#fff3c4 100%);
+-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;color:transparent;
+filter:drop-shadow(0 2px 0 #8a5a00) drop-shadow(0 4px 0 #6b3f00) drop-shadow(0 7px 12px rgba(0,0,0,.75)) drop-shadow(0 0 20px rgba(255,200,40,.5));
+animation:mzFadlSwing 4.5s ease-in-out infinite}
+#mzImg .doors{margin-bottom:38px!important}
+</style>
+<script id="moez-sala-js">
+(function(){
+function add(){
+ var f=document.getElementById("mzFadl");if(!f||document.getElementById("mzSala"))return;
+ var d=document.createElement("div");d.id="mzSala";
+ d.textContent="صَلِّ عَلَى رَسُولِ الله صَلَّى اللهُ عَلَيْهِ وَسَلَّم";
+ f.parentNode.insertBefore(d,f.nextSibling);
+}
+add();setInterval(add,1000);
+})();
+</script>
+
+<style id="moez-no-flash">
+button,#mzImg button,.gold-btn{animation:none!important}
+button:not(:disabled):hover{filter:none!important}
+.teacher-section .teacher-step-btn:hover{filter:none!important}
+</style>
+
+<style id="moez-fit-screen">
+#mzImg .wrap{padding:2.2vh 4vw 2vh!important;overflow:hidden}
+#mzImg .kicker{font-size:clamp(10px,2.2vh,15px)!important}
+#mzImg h1{font-size:clamp(34px,min(11vw,13vh),96px)!important;line-height:1.02!important}
+#mzImg .sub{font-size:clamp(13px,min(3.4vw,3.2vh),22px)!important;margin-top:2px!important}
+#mzFadl{font-size:clamp(30px,min(8.5vw,9.5vh),72px)!important;line-height:1.25!important;margin-top:2px!important}
+#mzSala{font-size:clamp(17px,min(4vw,4.6vh),36px)!important;line-height:1.3!important}
+#mzImg .motto{font-size:clamp(18px,min(5.5vw,5.2vh),38px)!important;margin-bottom:1.6vh!important;min-height:0!important}
+#mzImg .doors{gap:10px!important;margin-bottom:2.2vh!important}
+#mzImg .student{padding:clamp(10px,2.2vh,18px)!important;font-size:clamp(21px,min(5.5vw,4.8vh),34px)!important}
+#mzImg .teacher{padding:clamp(7px,1.6vh,11px) 34px!important;font-size:clamp(16px,min(4vw,3.4vh),22px)!important}
+</style>
+
+<style id="moez-keypad-css">
+.mzKeypad{position:absolute;left:-192px;top:50%;transform:translateY(-50%);width:172px;padding:12px;box-sizing:border-box;border-radius:22px;background:linear-gradient(180deg,#ffffff,#fff3d6);border:2px solid #f0c75e;box-shadow:0 18px 40px rgba(0,0,0,.35);display:grid;grid-template-columns:repeat(3,1fr);gap:8px;z-index:99999;direction:ltr}
+.mzKeypad button{height:46px;border:none;border-radius:14px;font-size:21px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;box-shadow:0 5px 0 rgba(0,0,0,.28),0 8px 14px rgba(0,0,0,.25);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.mzKeypad button:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.28)}
+.mzKeypad .mzKeyTitle{grid-column:1/-1;text-align:center;font-weight:900;color:#8a5a00;font-size:14px;direction:rtl}
+@media(max-width:860px){.mzKeypad{position:static;transform:none;margin:14px auto 0;width:min(240px,80vw)}}
+</style>
+<script id="moez-keypad-js">
+(function(){
+var colors=["#0ea5e9","#8b5cf6","#ec4899","#f59e0b","#10b981","#3b82f6","#ef4444","#14b8a6","#f97316","#64748b","#059669","#dc2626"];
+function setVal(inp,v){
+ var d=Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype,"value");
+ if(d&&d.set)d.set.call(inp,v);else inp.value=v;
+ inp.dispatchEvent(new Event("input",{bubbles:true}));
+ inp.dispatchEvent(new Event("change",{bubbles:true}));
+}
+function add(){
+ document.querySelectorAll('input[type="password"]').forEach(function(inp){
+  var modal=inp.parentElement;if(!modal||modal.querySelector(".mzKeypad"))return;
+  if(getComputedStyle(modal).position==="static")modal.style.position="relative";
+  modal.style.overflow="visible";
+  var pad=document.createElement("div");pad.className="mzKeypad";
+  pad.innerHTML='<div class="mzKeyTitle">⌨️ لوحة الأرقام</div>';
+  ["1","2","3","4","5","6","7","8","9","⌫","0","مسح"].forEach(function(k,i){
+   var b=document.createElement("button");b.type="button";b.textContent=k;
+   b.style.background="linear-gradient(180deg,"+colors[i]+"cc,"+colors[i]+")";
+   if(k==="مسح")b.style.fontSize="15px";
+   b.addEventListener("mousedown",function(e){e.preventDefault()});
+   b.addEventListener("click",function(e){
+    e.preventDefault();e.stopPropagation();
+    if(k==="⌫")setVal(inp,inp.value.slice(0,-1));
+    else if(k==="مسح")setVal(inp,"");
+    else setVal(inp,inp.value+k);
+    inp.focus();
+   });
+   pad.appendChild(b);
+  });
+  modal.appendChild(pad);
+  var mr=modal.getBoundingClientRect();
+  if(mr.left<205){pad.style.position="static";pad.style.transform="none";pad.style.margin="14px auto 0";pad.style.width="min(240px,80vw)";}
+ });
+}
+add();setInterval(add,700);
+new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<style id="moez-name-alert-css">
+@keyframes mzShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.mzNameShake{animation:mzShake .5s ease 2!important;border:3px solid #dc2626!important;box-shadow:0 0 0 5px rgba(220,38,38,.25),0 0 26px rgba(220,38,38,.55)!important}
+#mzNameAlert{position:fixed;inset:0;z-index:2147483647;background:rgba(5,20,60,.55);display:flex;align-items:center;justify-content:center;padding:18px;direction:rtl;font-family:Cairo,system-ui,sans-serif}
+#mzNameAlert .box{background:linear-gradient(180deg,#fff,#fff7e0);border:3px solid #f0c75e;border-radius:26px;padding:30px 34px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.45);max-width:420px;width:100%}
+#mzNameAlert .icon{font-size:56px;line-height:1}
+#mzNameAlert .from{font-size:19px;font-weight:900;color:#8a5a00;background:linear-gradient(180deg,#fff3c4,#ffd75e);border:2px solid #e8c33a;border-radius:999px;padding:6px 18px;display:inline-block;margin-bottom:10px;box-shadow:0 4px 0 #b8860b}
+#mzNameAlert .msg{font-size:30px;font-weight:900;color:#b91c1c;margin:12px 0 6px}
+#mzNameAlert .sub{font-size:17px;font-weight:800;color:#555;margin-bottom:20px}
+#mzNameAlert button{border:0;border-radius:999px;padding:13px 44px;font-size:20px;font-weight:900;color:#3b2500;cursor:pointer;font-family:inherit;background:linear-gradient(180deg,#ffeeb0,#ffd75e 45%,#f5b301);box-shadow:0 6px 0 #b8860b,0 12px 24px rgba(0,0,0,.3)}
+#mzNameAlert button:active{transform:translateY(4px);box-shadow:0 2px 0 #b8860b}
+</style>
+<script id="moez-name-alert-js">
+(function(){
+function nameInput(){
+ var ins=[...document.querySelectorAll("input")].filter(function(i){
+  var r=i.getBoundingClientRect();
+  return r.width>10&&r.height>10&&(i.placeholder||"").indexOf("اسمك")>=0;
+ });
+ return ins[0]||null;
+}
+function show(inp){
+ var old=document.getElementById("mzNameAlert");if(old)old.remove();
+ var d=document.createElement("div");d.id="mzNameAlert";
+ d.innerHTML='<div class="box"><div class="from">📢 تنبيه من مستر Abdel Moez</div><div class="icon">✍️⚠️</div><div class="msg">اكتب اسمك أولًا</div><div class="sub">لازم تكتب اسمك قبل ما تبدأ الامتحان يا بطل 💪</div><button type="button">حسنًا ✅</button></div>';
+ document.body.appendChild(d);
+ function close(){
+  d.remove();
+  if(inp){inp.scrollIntoView({behavior:"smooth",block:"center"});
+   inp.classList.remove("mzNameShake");void inp.offsetWidth;inp.classList.add("mzNameShake");
+   setTimeout(function(){inp.focus();},350);
+   inp.addEventListener("input",function h(){inp.classList.remove("mzNameShake");inp.removeEventListener("input",h);});
+  }
+ }
+ d.querySelector("button").onclick=close;
+ d.onclick=function(e){if(e.target===d)close();};
+}
+document.addEventListener("click",function(ev){
+ var b=ev.target.closest?ev.target.closest("button"):null;if(!b)return;
+ if(b.closest(".teacher-section"))return;
+ var txt=(b.textContent||"").trim();
+ if(txt.indexOf("ابدأ الامتحان")<0&&txt.indexOf("دخول الامتحان")<0)return;
+ var inp=nameInput();if(!inp)return;
+ if(inp.value.trim().length>=2)return;
+ ev.preventDefault();ev.stopPropagation();ev.stopImmediatePropagation();
+ show(inp);
+},true);
+})();
+</script>
+
+<style id="moez-pass-banner-css">
+.mzPassFrom{font-size:18px;font-weight:900;color:#8a5a00;background:linear-gradient(180deg,#fff3c4,#ffd75e);border:2px solid #e8c33a;border-radius:999px;padding:7px 20px;display:inline-block;margin:0 auto 14px;box-shadow:0 4px 0 #b8860b;font-family:Cairo,system-ui,sans-serif;direction:rtl}
+</style>
+<script id="moez-pass-banner-js">
+(function(){
+function add(){
+ document.querySelectorAll('input[type="password"]').forEach(function(inp){
+  var modal=inp.parentElement;if(!modal||modal.querySelector(".mzPassFrom"))return;
+  var txt=modal.textContent||"";
+  if(txt.indexOf("كلمة سر")<0)return;
+  var d=document.createElement("div");d.className="mzPassFrom";
+  d.textContent="📢 تنبيه من مستر Abdel Moez";
+  modal.insertBefore(d,modal.firstChild);
+ });
+}
+add();setInterval(add,700);
+new MutationObserver(add).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+
+<style id="moez-pass-fit">
+#mzGradeModal{overflow-y:auto!important;padding:12px!important;box-sizing:border-box}
+#mzGradeModal>div{max-height:calc(100dvh - 24px);overflow-y:auto;box-sizing:border-box}
+@media(max-width:860px){
+ #mzGradeModal>div{padding:20px 18px!important}
+ .mzKeypad button{height:42px!important}
+}
+</style>
 </body></html>
